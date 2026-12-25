@@ -95,7 +95,6 @@ require("lazy").setup("plugins")
 vim.opt.clipboard = "unnamedplus"
 
 -- Fix the way that neovim deals with yank and put
-vim.keymap.set("x", "p", 'P', { silent = true, nowait = true, noremap = true })
 vim.keymap.set("n", "dd", '"_dd', { silent = true, nowait = true, noremap = true })
 
 -- set ignorecase/smartcase for searching

@@ -6,9 +6,12 @@ return {
   opts = {
     ring = {
       storage = "sqlite",
-      storage_path = vim.fn.stdpath("data") .. "/databases/yanky.db", -- Only for sqlite storage
+      storage_path = vim.fn.stdpath("data")
+          .. "/databases/yanky.db",
+
+      ignore_registers = { "_" },
+      update_register_on_cycle = false,
     },
-    ignore_registers = { "_" }
   },
   keys = {
     {
