@@ -13,6 +13,8 @@ return {
         "ansible-lint",
         "prettier",
         "sqlfmt",
+        "goimports",
+        "gofumpt"
       },
     })
     local masonLspConfig = require("mason-lspconfig")

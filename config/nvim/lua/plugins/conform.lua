@@ -25,19 +25,17 @@ return {
       json            = { "prettier" },
       jsonc           = { "prettier" },
       yaml            = { "prettier" },
+      go              = {
+        "goimports",
+        "gofumpt",
+        lsp_format = "never",
+      },
     },
     default_format_opts = {
       timeout_ms = 2500,
       lsp_format = "fallback",
     },
-
-    format_on_save = function(bufnr)
-      if vim.bo[bufnr].filetype == "go" then
-        return nil
-      end
-
-      return {}
-    end,
+    format_on_save = true,
     formatters = {
       prettier = {
         append_args = function(self, ctx)

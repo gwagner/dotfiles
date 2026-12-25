@@ -6,7 +6,7 @@ elseif vim.fn.argc() == 1 then
   local path = vim.fn.fnamemodify(vim.fn.argv(0), ":p")
 
   if vim.fn.isdirectory(path) == 1 then
-    startup_dir = path
+    startup_dir = vim.uv.fs_realpath(path) or path
   end
 end
 
