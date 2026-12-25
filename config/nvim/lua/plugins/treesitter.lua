@@ -1,5 +1,6 @@
 return {
   'nvim-treesitter/nvim-treesitter',
+  lazy = false,
   branch = "main",
   build = ':TSUpdate',
   dependencies = {}, -- tree-sitter CLI must be installed system-wide
@@ -27,7 +28,6 @@ return {
       "python",
       "rust",
       "dart",
-      "css",
       "yaml",
       "vue",
       "markdown",
@@ -39,6 +39,14 @@ return {
       "zig",
       "sql",
       "comment",
+    })
+    vim.api.nvim_create_autocmd("FileType", {
+      group = vim.api.nvim_create_augroup("TreesitterHighlight", {
+        clear = true,
+      }),
+      callback = function(args)
+        pcall(vim.treesitter.start, args.buf)
+      end,
     })
   end,
 }

@@ -63,7 +63,7 @@ vim.opt.foldlevelstart = 99
 require("lazy").setup("plugins")
 
 -- Extra nvim-cmp theme data
-require("includes.cmp-supplemental")
+-- require("includes.cmp-supplemental")
 
 -- Extra funcs
 require("includes.funcs")
@@ -149,14 +149,14 @@ local typescript_pattern = { '*.js', '*.ts', '*.tsx' }
 local zig_pattern = { '*.zig', '*.zon' }
 
 -- Format on write
-local format_on_save_pattern = {}
-tableMerge(format_on_save_pattern, lua_pattern, markup_pattern, typescript_pattern, zig_pattern)
-vim.api.nvim_create_autocmd('BufWritePre', {
-  pattern = format_on_save_pattern,
-  callback = function()
-    vim.lsp.buf.format()
-  end,
-})
+-- local format_on_save_pattern = {}
+-- tableMerge(format_on_save_pattern, lua_pattern, markup_pattern, typescript_pattern, zig_pattern)
+-- vim.api.nvim_create_autocmd('BufWritePre', {
+--   pattern = format_on_save_pattern,
+--   callback = function()
+--     vim.lsp.buf.format()
+--   end,
+-- })
 
 -- Autocmd to run :!sqlc generate in the current file's directory
 vim.api.nvim_create_autocmd({ "BufWritePost" }, {

@@ -23,25 +23,21 @@ return {
         "sqlfmt"
       },
     },
+    default_format_opts = {
+      timeout_ms = 2500,
+      lsp_format = "fallback",
+    },
+
     format_on_save = function(bufnr)
-      -- Disable file formatting on any temporary buffer contents
-      local ignore_filetypes = { "go" }
-      if vim.tbl_contains(ignore_filetypes, vim.bo[bufnr].filetype) then
-        return
-      end
+      local ft = vim.bo[bufnr].filetype
 
-      local no_fallback = { "javascript" }
-
-      if vim.tbl_contains(no_fallback, vim.bo[bufnr].filetype) then
-        return {
-          timeout_ms = 2500,
-          lsp_fallback = false,
-        }
+      if ft == "go" then
+        return nil
       end
 
       return {
-        timeout_ms = 2500,
-        lsp_fallback = true,
+        lsp_format = ft == "javascript"
+            and "never" or "fallback",
       }
     end,
     formatters = {

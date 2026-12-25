@@ -15,24 +15,19 @@ return {
   'saghen/blink.cmp',
   -- optional: provides snippets for the snippet source
   dependencies = {
-    'rafamadriz/friendly-snippets',
+    "rafamadriz/friendly-snippets",
     "xzbdmw/colorful-menu.nvim",
-    "saghen/blink.compat",
-    "ahmedkhalf/project.nvim",
     "MahanRahmati/blink-nerdfont.nvim",
+    "folke/lazydev.nvim",
+    "Kaiser-Yang/blink-cmp-dictionary",
     {
-      "folke/lazydev.nvim",
-      ft = "lua",
-    },
-    {
-      'Kaiser-Yang/blink-cmp-dictionary',
-      ft = "md",
-      dependencies = { 'nvim-lua/plenary.nvim' },
+      "saghen/blink.compat",
+      opts = {},
     },
   },
 
   -- use a release tag to download pre-built binaries
-  version = 'v1.7.0',
+  version = 'v1.10.2',
   -- AND/OR build from source, requires nightly: https://rust-lang.github.io/rustup/concepts/channels.html#working-with-nightly-rust
   -- build = 'cargo build --release',
   -- If you use nix, you can build from source using latest nightly rust with:
@@ -47,17 +42,21 @@ return {
     keymap = {
       preset = "default",
       ['<CR>'] = { "select_and_accept", "fallback" },
-      ['<S-Tab>'] = { 'select_prev', "snippet_backward", "fallback" },
       ['<Tab>'] = { 'select_next', "snippet_forward", "fallback" },
+      ['<S-Tab>'] = { 'select_prev', "snippet_backward", "fallback" },
       ['<C-e>'] = { 'cancel', 'fallback' },
       ['<C-space>'] = { 'show', 'show_documentation', 'hide_documentation', 'fallback' },
+
+      -- Preserve custom insert-mode navigation
+      ["<C-k>"] = false,
+      ["<C-b>"] = false,
     },
 
     appearance = {
       -- Sets the fallback highlight groups to nvim-cmp's highlight groups
       -- Useful for when your theme doesn't support blink.cmp
       -- Will be removed in a future release
-      use_nvim_cmp_as_default = true,
+      use_nvim_cmp_as_default = false,
 
       -- Set to 'mono' for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
       -- Adjusts spacing to ensure icons are aligned
@@ -67,7 +66,7 @@ return {
       enabled = false,
     },
     completion = {
-      list = { selection = { preselect = false, auto_insert = true } },
+      list = { selection = { preselect = false, auto_insert = false } },
       -- Show documentation when selecting a completion item
       documentation = {
         auto_show = true,
@@ -103,25 +102,65 @@ return {
     -- Default list of enabled providers defined so that you can extend it
     -- elsewhere in your config, without redefining it, due to `opts_extend`
     sources = {
-      default = function(ctx)
-        local success, node = pcall(vim.treesitter.get_node)
-        if vim.bo.filetype == 'lua' then
-          return { 'lazydev', 'path', 'snippets', 'lsp', 'path' }
+      default = function()
+        local ft = vim.bo.filetype
+
+        -- Neovim configuration development
+        if ft == "lua" then
+          return {
+            "lazydev",
+            "lsp",
+            "path",
+            "snippets",
+            "buffer",
+          }
         end
 
-        if vim.bo.filetype == 'md' or vim.bo.filetype == "markdown" then
+        -- Markdown and Obsidian
+        if ft == "markdown" then
           if is_in_obsidian_project() then
-            return { 'obsidian', 'obsidian_new', 'obsidian_tags', 'nerdfont', "dictionary" }
+            return {
+              "obsidian",
+              "obsidian_new",
+              "obsidian_tags",
+              "nerdfont",
+              "dictionary",
+              "buffer",
+            }
           end
 
-          return { 'dictionary' }
+          return {
+            "lsp",
+            "path",
+            "dictionary",
+            "buffer",
+            "nerdfont",
+          }
         end
 
-        if success and node and vim.tbl_contains({ "comment", "line_comment", "block_comment" }, node:type()) then
-          return { "buffer" }
+        -- Limit autocomplete inside code comments
+        local success, node = pcall(vim.treesitter.get_node)
+
+        if success and node then
+          local comment_types = {
+            "comment",
+            "line_comment",
+            "block_comment",
+          }
+
+          if vim.tbl_contains(comment_types, node:type()) then
+            return { "buffer" }
+          end
         end
 
-        return { 'lsp', 'path', 'snippets', 'buffer', 'nerdfont' }
+        -- Default programming language completion
+        return {
+          "lsp",
+          "path",
+          "snippets",
+          "buffer",
+          "nerdfont",
+        }
       end,
       providers = {
         lazydev = {
@@ -133,6 +172,11 @@ return {
           module = "blink-cmp-dictionary",
           name = "Dict",
           min_keyword_length = 3,
+          opts = {
+            dictionary_files = {
+              "/usr/share/dict/words",
+            },
+          },
         },
         obsidian = {
           name = "obsidian",
@@ -155,6 +199,10 @@ return {
       },
     },
     signature = { enabled = true },
+
+    snippets = {
+      preset = "default",
+    },
   },
 
 }

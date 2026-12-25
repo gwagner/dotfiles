@@ -2,7 +2,6 @@ return {
   "nvim-telescope/telescope.nvim",
   lazy = false,
   dependencies = {
-    "BurntSushi/ripgrep",
     "nvim-lua/plenary.nvim",
     "nvim-telescope/telescope-file-browser.nvim",
     "nvim-telescope/telescope-media-files.nvim",
@@ -35,7 +34,7 @@ return {
       },
       extensions = {
         file_browser = {
-          -- hijack_netrw = true,
+          hijack_netrw = true,
         }
       }
     }

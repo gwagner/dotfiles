@@ -14,9 +14,10 @@ return {
     require("neo-tree").setup({
       close_if_last_window = true,
       filesystem = {
+        hijack_netrw_behavior = "disabled",
+
         filtered_items = {
           visible = true, -- This is what you want: If you set this to `true`, all "hide" just mean "dimmed out"
-          hijack_netrw_behavior = "disabled",
           hide_dotfiles = false,
           hide_gitignored = true,
           hide_by_name = {
