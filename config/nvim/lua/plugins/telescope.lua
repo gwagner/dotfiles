@@ -92,6 +92,7 @@ return {
               vim.cmd.enew()
             end
 
+            vim.api.nvim_set_current_dir(root)
             require("telescope.builtin").find_files({
               cwd = root,
             })

@@ -85,14 +85,13 @@ vim.opt.foldmethod = "expr"
 vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 vim.opt.foldlevelstart = 99
 
+-- always use the system clipboard
+vim.opt.clipboard = "unnamedplus"
+
 require("lazy").setup("plugins")
 
 -- Extra nvim-cmp theme data
 -- require("includes.cmp-supplemental")
-
-
--- always use the system clipboard
-vim.opt.clipboard = "unnamedplus"
 
 -- Fix the way that neovim deals with yank and put
 vim.keymap.set("n", "dd", '"_dd', { silent = true, nowait = true, noremap = true })
@@ -169,20 +168,8 @@ vim.filetype.add({
   },
 })
 
-local zig_pattern = { '*.zig', '*.zon' }
-
--- Format on write
--- local format_on_save_pattern = {}
--- tableMerge(format_on_save_pattern, lua_pattern, markup_pattern, typescript_pattern, zig_pattern)
--- vim.api.nvim_create_autocmd('BufWritePre', {
---   pattern = format_on_save_pattern,
---   callback = function()
---     vim.lsp.buf.format()
---   end,
--- })
 
 local sqlc_jobs = {}
-
 local function generate_sqlc(config)
   -- Queue another run if generation is already running.
   if sqlc_jobs[config] then
@@ -257,22 +244,6 @@ vim.api.nvim_create_autocmd("BufWritePost", {
   end,
 })
 
-
--- Disable Wrapping for specific files
-local original_wrap = vim.opt.wrap
-vim.api.nvim_create_autocmd('BufEnter', {
-  pattern = zig_pattern,
-  callback = function()
-    vim.opt.wrap = false
-  end,
-})
-
-vim.api.nvim_create_autocmd('BufLeave', {
-  pattern = zig_pattern,
-  callback = function()
-    vim.opt.wrap = original_wrap
-  end,
-})
 
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup(
@@ -404,5 +375,14 @@ vim.api.nvim_create_autocmd({
 --
 --
 
--- Shim
-local if_nil = vim.nonnil or vim.F.if_nil
+-- Auto-create subdirs when new file creation is in a subdir that does not exist
+vim.api.nvim_create_autocmd("BufWritePre", {
+  group = vim.api.nvim_create_augroup("auto_create_dir", { clear = true }),
+  callback = function(event)
+    if event.match:match("^%w%w+:[\\/][\\/]") then
+      return
+    end
+    local file = vim.uv.fs_realpath(event.match) or event.match
+    vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
+  end,
+})

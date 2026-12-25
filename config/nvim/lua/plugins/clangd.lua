@@ -14,9 +14,6 @@ return {
   end,
 
   opts = {
-    inlay_hints = {
-      inline = true,
-    },
     ast = {
       --These require codicons (https://github.com/microsoft/vscode-codicons)
       role_icons = {

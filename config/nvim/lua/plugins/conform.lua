@@ -7,16 +7,24 @@ return {
   opts = {
     log_level = vim.log.levels.WARN,
     formatters_by_ft = {
-      javascript      = { "prettier" },
-      javascriptreact = { "prettier" },
+      javascript      = {
+        "prettier",
+        lsp_format = "never",
+      },
+
+      javascriptreact = {
+        "prettier",
+        lsp_format = "never",
+      },
+
       typescript      = { "prettier" },
       typescriptreact = { "prettier" },
       css             = { "prettier" },
       html            = { "prettier" },
       sql             = { "sqlfmt" },
-      json  = { "prettier" },
-      jsonc = { "prettier" },
-      yaml  = { "prettier" },
+      json            = { "prettier" },
+      jsonc           = { "prettier" },
+      yaml            = { "prettier" },
     },
     default_format_opts = {
       timeout_ms = 2500,
@@ -24,16 +32,11 @@ return {
     },
 
     format_on_save = function(bufnr)
-      local ft = vim.bo[bufnr].filetype
-
-      if ft == "go" then
+      if vim.bo[bufnr].filetype == "go" then
         return nil
       end
 
-      return {
-        lsp_format = ft == "javascript"
-            and "never" or "fallback",
-      }
+      return {}
     end,
     formatters = {
       prettier = {

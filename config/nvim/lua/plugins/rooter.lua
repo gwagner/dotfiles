@@ -1,15 +1,32 @@
 return {
-  'DrKJeff16/project.nvim',
-  dependencies = { -- OPTIONAL
-    'nvim-lua/plenary.nvim',
-    'nvim-telescope/telescope.nvim',
+  "DrKJeff16/project.nvim",
+  dependencies = {
+    "nvim-lua/plenary.nvim",
+    "nvim-telescope/telescope.nvim",
   },
   config = function()
     require("project").setup({
-      -- your configuration comes here
-      -- or leave it empty to use the default settings
-      -- refer to the configuration section below
-      patterns = { ".git", "Makefile", "package.json", "go.work", "go.mod", "go.sum", ".project_root", ".obsidian" },
+      use_git = false,
+
+      lsp = {
+        enabled = false,
+      },
+
+      scope_chdir = "global",
+
+      patterns = {
+        ".git",
+        "Makefile",
+        "package.json",
+        "go.work",
+        "go.mod",
+        "go.sum",
+        "Cargo.toml",
+        "build.zig",
+        "pyproject.toml",
+        ".project_root",
+        ".obsidian",
+      },
     })
-  end
+  end,
 }
