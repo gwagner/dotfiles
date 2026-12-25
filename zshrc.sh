@@ -180,14 +180,6 @@ tts() {
   echo "$@" | festival --tts
 }
 
-if command -v pyenv &> /dev/null
-then
-	export PYENV_ROOT="$HOME/.pyenv"
-	eval "$(pyenv init -)"
-	eval "$(pyenv virtualenv-init -)"
-	export PATH="$HOME/.pyenv/bin:$PATH"
-fi
-
 # Symfony PHP Development CLI in a docker container
 function symfony-cli {
   if ! git rev-parse --git-dir > /dev/null 2>&1; then
@@ -214,34 +206,12 @@ function symfony-cli {
 
 ## Command to help yay
 function yay {
-  if [ -f "/usr/bin/pyenv" ]; then
-    echo "Activate pyenv venv"
-    pyenv activate venv
-
-    echo "Update Yay"
     /usr/bin/yay $@
-    
-    echo "Deacivate pyenv venv"
-    pyenv deactivate venv
-  else
-    /usr/bin/yay $@
-  fi
 }
 
 
 function podman-compose {
-  if [ -f "/usr/bin/pyenv" ]; then
-    echo "Activate pyenv venv"
-    pyenv activate venv
-
-    echo "Update Yay"
     /usr/bin/podman-compose $@
-    
-    echo "Deacivate pyenv venv"
-    pyenv deactivate venv
-  else
-    /usr/bin/podman-compose $@
-  fi
 }
 
 ## Since the hyprland deps are a bit all over the place, this command will make sure all the correct things get updated

@@ -16,7 +16,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("/usr/bin/kitty --title Kitty")
   hl.exec_cmd("/usr/bin/hyprpaper")
   hl.exec_cmd("systemctl --user start hyprland-session.target")
-  hl.exec_cmd("/usr/bin/hypridle| /usr/bin/systemd-cat -t hypridle")
+  hl.exec_cmd("pidof hypridle || /usr/bin/hypridle | /usr/bin/systemd-cat -t hypridle")
   hl.exec_cmd("xmodmap ~/.Xmodmap")
 end)
 
@@ -232,6 +232,7 @@ hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "F", hl.dsp.layout("swapwithmast
 
 -- Bind a printscreen button to take screenshots
 hl.bind(mainMod .. " + " .. "PRINT", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"))
+hl.bind(mainMod .. " + SHIFT + " .. "PRINT", hl.dsp.exec_cmd("hyprshot -m region"))
 
 -- Float Firefox Window and Set size
 hl.bind(mainMod .. " + " .. "o", hl.dsp.window.float("active"))

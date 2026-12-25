@@ -17,7 +17,7 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
 -- Setup a python provider
-vim.g.python3_host_prog = "$HOME/.pyenv/versions/venv/bin/python"
+vim.g.python3_host_prog = "/usr/bin/python3"
 
 vim.filetype.add({
   extension = {
@@ -130,12 +130,22 @@ vim.keymap.set('n', '<ESC>', function()
   LeaveQuickfixOnEscape()
 end, { silent = true })
 
+vim.filetype.add({
+  pattern = {
+    [".*/defaults/.*%.ya?ml"] = "yaml.ansible",
+    [".*/host_vars/.*%.ya?ml"] = "yaml.ansible",
+    [".*/group_vars/.*%.ya?ml"] = "yaml.ansible",
+    [".*/playbooks?/.*%.ya?ml"] = "yaml.ansible",
+    [".*/roles/.*/tasks/.*%.ya?ml"] = "yaml.ansible",
+    [".*/roles/.*/handlers/.*%.ya?ml"] = "yaml.ansible",
+    [".*/tasks/.*%.ya?ml"] = "yaml.ansible",
+    [".*/molecule/.*%.ya?ml"] = "yaml.ansible",
+  },
+})
 
 local lua_pattern = { '*.lua' }
-local markdown_pattern = { '*.md' }
 local markup_pattern = { "*.json", "*.yml", "*.yaml" }
 local typescript_pattern = { '*.js', '*.ts', '*.tsx' }
-local sql_pattern = { '*.sql' }
 local zig_pattern = { '*.zig', '*.zon' }
 
 -- Format on write
@@ -326,3 +336,7 @@ vim.api.nvim_create_autocmd("BufEnter", {
 --   end,
 -- })
 --
+--
+
+-- Shim
+local if_nil = vim.nonnil or vim.F.if_nil

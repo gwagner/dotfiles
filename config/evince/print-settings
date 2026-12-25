@@ -1,0 +1,43 @@
+[Print Settings]
+cups-CNTonerVolumeAdjustment=None
+evince-print-setting-page-size=false
+evince-print-setting-page-autorotate=true
+cups-OutputBin=Auto
+media-type=Auto
+cups-CNSpecialSmooth=None
+print-at=now
+print-at-time=
+cups-CNMatchingMethod=None
+cups-job-priority=50
+duplex=simplex
+cups-CNObjectPrioritizeProcessing=Text
+cups-BindEdge=Left
+cups-CNBarCodeMode=Off
+default-source=Auto
+cover-before=none
+cups-Duplex=None
+cups-CNColorMode=Auto
+cups-MediaType=Auto
+cover-after=none
+cups-InputSlot=Auto
+evince-print-setting-page-scale=1
+printer=Canon_MF650C_Series_UFR_II
+cups-CNLineControl=None
+cups-CNJobExecMode=print
+cups-CNShiftStartPrintPosition=False
+cups-CNAdvancedSmoothing=None
+cups-job-sheets=none,none
+cups-CNTonerSaving=False
+cups-number-up=1
+output-bin=Auto
+
+[Page Setup]
+PPDName=Letter
+DisplayName=US Letter
+Width=215.89999389648438
+Height=279.39999389648438
+MarginTop=6.3499999999999996
+MarginBottom=14.224
+MarginLeft=6.3499999999999996
+MarginRight=6.3499999999999996
+Orientation=portrait
