@@ -1,3 +1,15 @@
+local startup_dir
+
+if vim.fn.argc() == 0 then
+  startup_dir = vim.fn.getcwd()
+elseif vim.fn.argc() == 1 then
+  local path = vim.fn.fnamemodify(vim.fn.argv(0), ":p")
+
+  if vim.fn.isdirectory(path) == 1 then
+    startup_dir = path
+  end
+end
+
 return {
   "nvim-telescope/telescope.nvim",
   lazy = false,
@@ -34,7 +46,7 @@ return {
       },
       extensions = {
         file_browser = {
-          hijack_netrw = true,
+          hijack_netrw = false,
         }
       }
     }
@@ -43,5 +55,49 @@ return {
     require("telescope").load_extension("media_files")
     require("telescope").load_extension("yank_history")
     require("telescope").load_extension("diff")
+
+    -- Sartup with find files
+    if startup_dir then
+      vim.api.nvim_create_autocmd("VimEnter", {
+        group = vim.api.nvim_create_augroup(
+          "TelescopeStartup",
+          { clear = true }
+        ),
+
+        once = true,
+
+        callback = function()
+          -- Skip headless Neovim sessions
+          if #vim.api.nvim_list_uis() == 0 then
+            return
+          end
+
+          vim.schedule(function()
+            local root = vim.fs.root(startup_dir, ".git")
+                or vim.fs.root(startup_dir, {
+                  "go.work",
+                  "go.mod",
+                  "package.json",
+                  "Cargo.toml",
+                  "build.zig",
+                  "Makefile",
+                  "pyproject.toml",
+                  ".project_root",
+                  ".obsidian",
+                })
+                or startup_dir
+
+            -- Clear the initial directory browser if present
+            if vim.bo.filetype == "netrw" then
+              vim.cmd.enew()
+            end
+
+            require("telescope.builtin").find_files({
+              cwd = root,
+            })
+          end)
+        end,
+      })
+    end
   end
 }
