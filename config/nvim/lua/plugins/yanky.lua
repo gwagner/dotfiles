@@ -45,6 +45,12 @@ return {
       desc = "Yank Text",
     },
     {
+      "<leader>ya",
+      "ggyG",
+      mode = "n",
+      desc = "Yank whole file",
+    },
+    {
       "<leader>yb",
       "<cmd>Telescope yank_history<CR>",
       desc = "Yank History",
