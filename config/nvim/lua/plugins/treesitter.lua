@@ -7,6 +7,12 @@ return {
   config = function()
     local treesitter = require("nvim-treesitter")
     treesitter.setup()
+
+    vim.treesitter.language.register(
+      "gotmpl",
+      { "gohtmltmpl", "gotexttmpl" }
+    )
+
     treesitter.install({
       "go",
       "gomod",

@@ -1,7 +1,18 @@
 return {
   "p00f/clangd_extensions.nvim",
-  lazy = true,
-  config = function() end,
+
+  ft = {
+    "c",
+    "cpp",
+    "objc",
+    "objcpp",
+    "cuda",
+  },
+
+  config = function(_, opts)
+    require("clangd_extensions").setup(opts)
+  end,
+
   opts = {
     inlay_hints = {
       inline = true,

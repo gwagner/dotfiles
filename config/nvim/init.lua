@@ -1,14 +1,20 @@
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
-  vim.fn.system({
+
+if not vim.uv.fs_stat(lazypath) then
+  local output = vim.fn.system({
     "git",
     "clone",
     "--filter=blob:none",
+    "--branch=stable",
     "https://github.com/folke/lazy.nvim.git",
-    "--branch=stable", -- latest stable release
     lazypath,
   })
+
+  if vim.v.shell_error ~= 0 then
+    error("Failed to install lazy.nvim:\n" .. output)
+  end
 end
+
 vim.opt.rtp:prepend(lazypath)
 package.path = package.path .. ";" .. vim.fn.stdpath("config") .. "/?.lua;"
 
@@ -21,11 +27,13 @@ vim.g.python3_host_prog = "/usr/bin/python3"
 
 vim.filetype.add({
   extension = {
-    gotmpl = 'gotmpl',
-    gohtmltmpl = 'gohtmltmpl',
+    gotmpl = "gotmpl",
+    gohtmltmpl = "gohtmltmpl",
+    gotexttmpl = "gotexttmpl",
   },
+
   pattern = {
-    [".*/templates/.*%.tmpl"] = "html",
+    [".*/templates/.*%.tmpl"] = "gohtmltmpl",
   },
 })
 
@@ -35,7 +43,7 @@ vim.opt.shiftwidth = 2
 vim.opt.expandtab = true
 vim.opt.autoindent = true
 vim.opt.smartindent = true
-vim.bo.softtabstop = 2
+vim.opt.softtabstop = 2
 
 -- New line at end of file
 vim.opt.endofline = true
@@ -47,13 +55,30 @@ vim.o.linebreak = true
 vim.opt.cursorline = true
 
 -- Show Line Numbers
-vim.wo.number = true
-vim.wo.relativenumber = true
 vim.opt.signcolumn = "yes"
+vim.opt.number = true
+vim.opt.relativenumber = true
 
 -- Enable Spellcheck
-vim.opt.spelllang = 'en_us'
-vim.opt.spell = true
+vim.opt.spelllang = "en_us"
+vim.opt.spell = false
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup(
+    "WritingSpellcheck",
+    { clear = true }
+  ),
+
+  pattern = {
+    "markdown",
+    "text",
+    "gitcommit",
+  },
+
+  callback = function()
+    vim.opt_local.spell = true
+  end,
+})
 
 -- Enable folding by expression
 vim.opt.foldmethod = "expr"
@@ -65,8 +90,6 @@ require("lazy").setup("plugins")
 -- Extra nvim-cmp theme data
 -- require("includes.cmp-supplemental")
 
--- Extra funcs
-require("includes.funcs")
 
 -- always use the system clipboard
 vim.opt.clipboard = "unnamedplus"
@@ -117,18 +140,22 @@ vim.api.nvim_create_autocmd({ "TermOpen", "BufEnter" }, {
   end
 })
 
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup(
+    "QuickfixKeymaps",
+    { clear = true }
+  ),
 
--- Allow for ESC to leave quick fix window
-function LeaveQuickfixOnEscape()
-  local buf_type = vim.bo.filetype
-  if buf_type == "qf" then
-    vim.api.nvim_command("bd")
-  end
-end
+  pattern = "qf",
 
-vim.keymap.set('n', '<ESC>', function()
-  LeaveQuickfixOnEscape()
-end, { silent = true })
+  callback = function(args)
+    vim.keymap.set("n", "<Esc>", "<cmd>close<CR>", {
+      buffer = args.buf,
+      silent = true,
+      desc = "Close Quickfix",
+    })
+  end,
+})
 
 vim.filetype.add({
   pattern = {
@@ -143,9 +170,6 @@ vim.filetype.add({
   },
 })
 
-local lua_pattern = { '*.lua' }
-local markup_pattern = { "*.json", "*.yml", "*.yaml" }
-local typescript_pattern = { '*.js', '*.ts', '*.tsx' }
 local zig_pattern = { '*.zig', '*.zon' }
 
 -- Format on write
@@ -158,18 +182,78 @@ local zig_pattern = { '*.zig', '*.zon' }
 --   end,
 -- })
 
--- Autocmd to run :!sqlc generate in the current file's directory
-vim.api.nvim_create_autocmd({ "BufWritePost" }, {
-  pattern = { "*.sql", "*.sqlc.yaml", "*.sqlc.yml" },
-  callback = function(data)
-    -- Check if the file is a sql or sqlc config file
-    local file_path = vim.api.nvim_buf_get_name(data.buf)
-    if file_path:match("%.sql$") or file_path:match("sqlc%.ya?ml$") then
-      print("Running sqlc generate...")
-      vim.cmd("silent !sqlc generate &")
+local sqlc_jobs = {}
 
-      -- print("Restarting LSP due to sqlc genrate")
-      -- vim.cmd("LspRestart")
+local function generate_sqlc(config)
+  -- Queue another run if generation is already running.
+  if sqlc_jobs[config] then
+    sqlc_jobs[config].pending = true
+    return
+  end
+
+  local job = { pending = false }
+  sqlc_jobs[config] = job
+
+  vim.system({
+    "sqlc",
+    "-f",
+    config,
+    "generate",
+  }, {
+    cwd = vim.fs.dirname(config),
+    text = true,
+  }, function(result)
+    vim.schedule(function()
+      sqlc_jobs[config] = nil
+
+      if result.code ~= 0 then
+        vim.notify(
+          result.stderr or "SQLC generation failed",
+          vim.log.levels.ERROR,
+          { title = "SQLC" }
+        )
+      end
+
+      -- A SQL file was saved during generation.
+      if job.pending then
+        generate_sqlc(config)
+      end
+    end)
+  end)
+end
+
+vim.api.nvim_create_autocmd("BufWritePost", {
+  group = vim.api.nvim_create_augroup(
+    "SqlcGenerate",
+    { clear = true }
+  ),
+
+  pattern = {
+    "*.sql",
+    "sqlc.yaml",
+    "sqlc.yml",
+    "sqlc.json",
+  },
+
+  callback = function(args)
+    if vim.fn.executable("sqlc") ~= 1 then
+      return
+    end
+
+    local filename = vim.api.nvim_buf_get_name(args.buf)
+
+    local config = vim.fs.find({
+      "sqlc.yaml",
+      "sqlc.yml",
+      "sqlc.json",
+    }, {
+      path = vim.fs.dirname(filename),
+      upward = true,
+      type = "file",
+    })[1]
+
+    if config then
+      generate_sqlc(config)
     end
   end,
 })
@@ -191,19 +275,36 @@ vim.api.nvim_create_autocmd('BufLeave', {
   end,
 })
 
--- Show Func Signature in normal mode
-vim.api.nvim_create_autocmd('LspAttach', {
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup(
+    "LspKeymaps",
+    { clear = true }
+  ),
+
   callback = function(args)
-    local bufnr = args.buf
-    vim.keymap.set('i', '<C-k>', vim.lsp.buf.signature_help,
-      { buffer = bufnr, desc = 'LSP Signature Help' })
-    vim.keymap.set('n', '<C-k>', vim.lsp.buf.signature_help,
-      { buffer = bufnr, desc = 'LSP Signature Help' })
-    vim.keymap.set('i', '<C-j>', vim.lsp.buf.definition,
-      { buffer = bufnr, desc = 'LSP Signature Help' })
-    vim.keymap.set('n', '<C-j>', vim.lsp.buf.definition,
-      { buffer = bufnr, desc = 'LSP Signature Help' })
-  end
+    local opts = {
+      buffer = args.buf,
+      silent = true,
+    }
+
+    vim.keymap.set("n", "<C-k>", vim.lsp.buf.signature_help,
+      vim.tbl_extend("force", opts, {
+        desc = "LSP Signature Help",
+      })
+    )
+
+    vim.keymap.set("n", "<C-j>", vim.lsp.buf.definition,
+      vim.tbl_extend("force", opts, {
+        desc = "LSP Go to Definition",
+      })
+    )
+
+    vim.keymap.set("n", "gd", vim.lsp.buf.definition,
+      vim.tbl_extend("force", opts, {
+        desc = "LSP Go to Definition",
+      })
+    )
+  end,
 })
 
 -- vim.api.nvim_create_autocmd('BufWritePre', {
@@ -261,56 +362,22 @@ vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "CursorHoldI", "FocusGai
 })
 
 -- Disable running diags on node modules
-vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead" }, {
-  pattern = { "**/node_modules/**", "node_modules", "/node_modules/*" },
-  callback = function()
-    vim.diagnostic.disable(0)
+vim.api.nvim_create_autocmd({
+  "BufNewFile",
+  "BufRead",
+}, {
+  group = vim.api.nvim_create_augroup(
+    "NodeModulesDiagnostics",
+    { clear = true }
+  ),
+
+  pattern = "*/node_modules/*",
+
+  callback = function(args)
+    vim.diagnostic.enable(false, {
+      bufnr = args.buf,
+    })
   end,
-})
-
-
--- clear FileExplorer appropriately to prevent netrw from launching on folders
--- netrw may or may not be loaded before telescope-file-browser config
--- conceptual credits to nvim-tree
-pcall(vim.api.nvim_clear_autocmds, { group = "FileExplorer" })
-vim.api.nvim_create_autocmd("VimEnter", {
-  pattern = "*",
-  once = true,
-  callback = function()
-    pcall(vim.api.nvim_clear_autocmds, { group = "FileExplorer" })
-  end,
-})
-vim.api.nvim_create_autocmd("BufEnter", {
-  group = vim.api.nvim_create_augroup("telescope-file-browser.nvim", { clear = true }),
-  pattern = "*",
-  callback = function()
-    vim.schedule(function()
-      if vim.bo[0].filetype == "netrw" then
-        return
-      end
-      local bufname = vim.api.nvim_buf_get_name(0)
-      if vim.fn.isdirectory(bufname) == 0 then
-        _, netrw_bufname = pcall(vim.fn.expand, "#:p:h")
-        return
-      end
-
-      -- prevents reopening of file-browser if exiting without selecting a file
-      if netrw_bufname == bufname then
-        netrw_bufname = nil
-        return
-      else
-        netrw_bufname = bufname
-      end
-
-      -- ensure no buffers remain with the directory name
-      vim.api.nvim_buf_set_option(0, "bufhidden", "wipe")
-
-      require("telescope.builtin").find_files({
-        cwd = vim.fn.expand "%:p:h",
-      })
-    end)
-  end,
-  desc = "telescope.builtin.find_files replacement for netrw",
 })
 
 

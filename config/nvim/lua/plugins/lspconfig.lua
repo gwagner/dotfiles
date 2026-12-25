@@ -6,23 +6,29 @@ return {
   dependencies = {
     "mason-org/mason.nvim",
     "mason-org/mason-lspconfig.nvim",
+    "WhoIsSethDaniel/mason-tool-installer.nvim",
   },
   config = function()
+    require("mason").setup({})
+    require("mason-tool-installer").setup({
+      ensure_installed = {
+        "ansible-lint",
+        "prettier",
+        "sqlfmt",
+      },
+    })
     local masonLspConfig = require("mason-lspconfig")
 
 
-    -- Get the local capabilities
-    local capabilities = vim.lsp.protocol.make_client_capabilities()
-    capabilities.workspace.didChangeWatchedFiles.dynamicRegistration = true
+    local capabilities = require("blink.cmp").get_lsp_capabilities({
+      workspace = {
+        didChangeWatchedFiles = {
+          dynamicRegistration = true,
+        },
+      },
+    }, true)
 
-    -- Add in the cmp capabilities
-    -- for k, v in pairs(require('cmp_nvim_lsp').default_capabilities()) do capabilities[k] = v end
-    for k, v in pairs(require('blink.cmp').get_lsp_capabilities()) do capabilities[k] = v end
-
-    capabilities.textDocument.completion.completionItem.snippetSupport = true
-
-
-    vim.lsp.config('*', {
+    vim.lsp.config("*", {
       capabilities = capabilities,
     })
 
@@ -61,18 +67,59 @@ return {
       }
     })
 
-    vim.lsp.config('html', {
-      filetypes = { 'html', 'templ', 'tmpl', 'twig' },
+    vim.lsp.config("html", {
+      filetypes = {
+        "html",
+        "templ",
+        "tmpl",
+        "twig",
+        "gohtmltmpl",
+      },
+
+      root_markers = {
+        "composer.json",
+        "package.json",
+        ".git",
+      },
+
       init_options = {
         provideFormatter = false,
-      }
+      },
     })
 
-    vim.lsp.config('eslint', {
+    local eslint_on_attach = vim.lsp.config.eslint.on_attach
+
+    local eslint_group = vim.api.nvim_create_augroup(
+      "EslintFixOnSave",
+      { clear = true }
+    )
+
+    vim.lsp.config("eslint", {
       on_attach = function(client, bufnr)
-        vim.api.nvim_create_autocmd("BufWritePre", {
+        -- Preserve the original ESLint setup
+        if not eslint_on_attach then
+          return
+        end
+
+        eslint_on_attach(client, bufnr)
+
+        -- Avoid duplicate autocmds when LSP reconnects
+        vim.api.nvim_clear_autocmds({
+          group = eslint_group,
           buffer = bufnr,
-          command = "EslintFixAll",
+        })
+
+        vim.api.nvim_create_autocmd("BufWritePre", {
+          group = eslint_group,
+          buffer = bufnr,
+          callback = function()
+            if #vim.lsp.get_clients({
+                  bufnr = bufnr,
+                  name = "eslint",
+                }) > 0 then
+              vim.cmd("LspEslintFixAll")
+            end
+          end,
         })
       end,
     })
@@ -91,7 +138,6 @@ return {
 
 
     masonLspConfig.setup({
-      automatic_installation = true,
       ensure_installed = { "ansiblels", "bashls", "clangd", "dockerls", "emmet_language_server",
         "eslint", "gopls", "html", "intelephense", "jsonls", "lua_ls", "marksman", "pylsp",
         "tailwindcss", "twiggy_language_server", "ts_ls", "yamlls", "zls" },

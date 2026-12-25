@@ -7,12 +7,44 @@ return {
     ring = {
       storage = "sqlite",
       storage_path = vim.fn.stdpath("data") .. "/databases/yanky.db", -- Only for sqlite storage
-    }
+    },
+    ignore_registers = { "_" }
   },
   keys = {
-    { "p",          "<Plug>(YankyPutAfter)",       mode = { "n", "x" },   desc = "Yanky Put After" },
-    { "P",          "<Plug>(YankyPutBefore)",      mode = { "n", "x" },   desc = "Yanky Put Before" },
-    { "y",          "<Plug>(YankyYank)",           mode = { "n", "x" },   desc = "Yanky Yank" },
-    { "<leader>yb", ":Telescope yank_history<CR>", desc = "Yanky History" },
+    {
+      "p",
+      "<Plug>(YankyPutAfter)",
+      mode = "n",
+      desc = "Paste After",
+    },
+    {
+      "P",
+      "<Plug>(YankyPutBefore)",
+      mode = "n",
+      desc = "Paste Before",
+    },
+    {
+      "p",
+      "<Plug>(YankyPutBefore)",
+      mode = "x",
+      desc = "Replace Without Yanking",
+    },
+    {
+      "P",
+      "<Plug>(YankyPutBefore)",
+      mode = "x",
+      desc = "Replace Without Yanking",
+    },
+    {
+      "y",
+      "<Plug>(YankyYank)",
+      mode = { "n", "x" },
+      desc = "Yank Text",
+    },
+    {
+      "<leader>yb",
+      "<cmd>Telescope yank_history<CR>",
+      desc = "Yank History",
+    },
   },
 }

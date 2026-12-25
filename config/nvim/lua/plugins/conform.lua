@@ -5,23 +5,18 @@ return {
     { "<leader>fc", function() require("conform").format() end, mode = { 'n' }, desc = "Format Current Buffer" },
   },
   opts = {
-    log_level = vim.log.levels.DEBUG,
+    log_level = vim.log.levels.WARN,
     formatters_by_ft = {
-      javascript = {
-        "prettier"
-      },
-      typescript = {
-        "prettier"
-      },
-      css = {
-        "prettier"
-      },
-      html = {
-        "prettier"
-      },
-      sql = {
-        "sqlfmt"
-      },
+      javascript      = { "prettier" },
+      javascriptreact = { "prettier" },
+      typescript      = { "prettier" },
+      typescriptreact = { "prettier" },
+      css             = { "prettier" },
+      html            = { "prettier" },
+      sql             = { "sqlfmt" },
+      json  = { "prettier" },
+      jsonc = { "prettier" },
+      yaml  = { "prettier" },
     },
     default_format_opts = {
       timeout_ms = 2500,
