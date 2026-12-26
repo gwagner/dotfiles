@@ -1,0 +1,15 @@
+{
+  "currentThemeName": "custom",
+  "customThemeFile": "/home/gwagner/.config/dms/themes/tokyonight.json",
+  "fontFamily": "JetBrainsMono NF",
+  "monoFontFamily": "JetBrainsMono NF",
+  "fontScale": 1.0,
+  "customPowerActionLock": "loginctl lock-session",
+  "loginctlLockIntegration": false,
+  "acLockTimeout": 0,
+  "acMonitorTimeout": 0,
+  "acSuspendTimeout": 0,
+  "batteryLockTimeout": 0,
+  "batteryMonitorTimeout": 0,
+  "batterySuspendTimeout": 0
+}
