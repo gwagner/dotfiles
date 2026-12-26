@@ -20,6 +20,13 @@ image/gif=feh.desktop
 image/webp=feh.desktop
 image/bmp=feh.desktop
 image/tiff=feh.desktop
+inode/directory=ranger.desktop
+x-scheme-handler/file=ranger.desktop
+x-scheme-handler/sftp=ranger.desktop
+text/calendar=dms-open.desktop
+x-scheme-handler/calendar=dms-open.desktop
+x-scheme-handler/webcal=dms-open.desktop
+x-scheme-handler/webcals=dms-open.desktop
 
 [Added Associations]
 x-scheme-handler/http=firefox.desktop;
@@ -32,3 +39,10 @@ application/x-extension-shtml=firefox.desktop;
 application/xhtml+xml=firefox.desktop;
 application/x-extension-xhtml=firefox.desktop;
 application/x-extension-xht=firefox.desktop;
+inode/directory=ranger.desktop;
+x-scheme-handler/file=ranger.desktop;
+x-scheme-handler/sftp=ranger.desktop;
+text/calendar=dms-open.desktop;
+x-scheme-handler/calendar=dms-open.desktop;
+x-scheme-handler/webcal=dms-open.desktop;
+x-scheme-handler/webcals=dms-open.desktop;
