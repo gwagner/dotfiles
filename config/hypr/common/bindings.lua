@@ -2,17 +2,19 @@
 
 hl.bind(mainMod .. " + " .. "RETURN", hl.dsp.exec_cmd("kitty --title Kitty"))
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "C", hl.dsp.window.close())
-hl.bind(mainMod .. " + " .. ctrlMod .. " + " .. "Q", hl.dsp.exit())
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "V", hl.dsp.window.float())
+hl.bind(mainMod .. " + " .. ctrlMod .. " + " .. "Q", hl.dsp.exec_cmd("hyprshutdown"))
 -- hl.bind(mainMod .. " + " .. "P", hl.dsp.exec_cmd("wofi --style ~/.config/wofi/style.css --show drun"))
 hl.bind(mainMod .. " + " .. "P", hl.dsp.exec_cmd("dms ipc call launcher open"))
 
+hl.bind(
+  mainMod .. " + CONTROL + L",
+  hl.dsp.exec_cmd("loginctl lock-session")
+)
 
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "F", hl.dsp.layout("swapwithmaster"))
 
-
--- Float Firefox Window and Set size
-hl.bind(mainMod .. " + " .. "o", hl.dsp.window.float("active"))
+-- Float and Unfloat a window
+hl.bind(mainMod .. " + o", hl.dsp.window.float({ action = "toggle" }))
 
 -- Move workspace left and right
 hl.bind(ctrlMod .. " + " .. "left", hl.dsp.focus({ workspace = "e-1" }))

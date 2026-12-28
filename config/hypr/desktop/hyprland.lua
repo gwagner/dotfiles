@@ -9,7 +9,13 @@ require("common.appearance")
 require("common.rules")
 require("common.bindings")
 require("common.autostart")
+require("common.dms-rules")
 
+hl.on("hyprland.start", function()
+  hl.exec_cmd("~/.config/hypr/udiskie.sh")
+  hl.exec_cmd("/usr/bin/solaar -w hide")
+  hl.exec_cmd("/usr/bin/openrgb --startminimized -p Default")
+end)
 
 hl.config({
   master = {
